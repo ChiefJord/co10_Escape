@@ -39,10 +39,51 @@ scopeName "main";
 
 						private _reporter = selectRandom _unitsAbleToRadio;
 						private _useAnim = false;
+						if (vehicle _reporter == _reporter) then {
+							private _coverPos = [];
+							private _houses = nearestObjects [_reporter, ["House", "Building"], 25];
+							{
+								private _bPos = _x buildingPos -1;
+								if (count _bPos > 0) exitWith {
+									_coverPos = selectRandom _bPos;
+								};
+							} forEach _houses;
+
+							if (count _coverPos == 0) then {
+								private _best = selectBestPlaces [getPos _reporter, 25, "(trees + houses) - water", 5, 3];
+								if (count _best > 0) then {
+									_coverPos = (_best select 0) select 0;
+								} else {
+									_coverPos = _reporter getPos [12, _player getDir _reporter];
+								};
+							};
+
+							[_reporter, _coverPos] remoteExec ["doMove", _reporter];
+							private _moveTimeout = diag_tickTime + 5;
+							waitUntil {
+								sleep 0.5;
+								!alive _reporter || {getSuppression _reporter > 0.5} || {unitReady _reporter} || {(_reporter distance _coverPos) < 2.5} || {diag_tickTime > _moveTimeout}
+							};
+						};
+
+						if (!alive _reporter || {getSuppression _reporter > 0.5}) exitWith {
+							[] spawn {
+								sleep 2;
+								[] call A3E_fnc_PlayerDetection;
+							};
+						};
+
 						private _sound = selectRandom (missionNamespace getvariable ["A3E_Radio_Reporting",["RadioAmbient2","RadioAmbient6","RadioAmbient8"]]);
 						//sound[] = {"a3\sounds_f\sfx\radio\ambient_radio8",0.398107,1};
 						[_reporter,[_sound,100,1,true,0]] remoteExec ["say3D",0];
 						[_reporter,true] remoteexec ["setRandomLip",0];
+						if ((missionNamespace getVariable ["A3E_Param_RadioIntercepts", 1]) >= 1) then {
+							{
+								if (((assignedItems _x) findIf { "radio" in (toLower _x) || {"tfar_" in (toLower _x)} || {"acre_" in (toLower _x)} }) != -1) then {
+									"[Radio Intercept] Enemy radio chatter — someone is calling in a sighting!" remoteExec ["systemChat", _x, false];
+								};
+							} forEach ([] call A3E_fnc_GetPlayers);
+						};
 						if(vehicle _reporter == _reporter) then {
 							//Unit is on foot, lets make him play an animation
 							//_reporter playmovenow "acts_listeningtoradio_in"

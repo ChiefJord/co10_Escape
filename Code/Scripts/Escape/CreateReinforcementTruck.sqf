@@ -70,6 +70,11 @@ for "_i" from 1 to _soldiersCount do {
 	//[_x, a3e_var_Escape_enemyMinSkill] call EGG_EVO_skill;
 } foreach units _group;
 
+[_group] call A3E_fnc_onEnemyGroupSpawn;
+[_group, "REINFORCEMENT TRUCK"] call a3e_fnc_SetTaskState;
+[_cargoGroup] call A3E_fnc_onEnemyGroupSpawn;
+[_cargoGroup, "REINFORCEMENT INF"] call a3e_fnc_SetTaskState;
+
 _fnc_OnDroppingGroup = {
     [_this, "drn_searchAreaMarker", [0, 0, 0]] spawn drn_fnc_SearchGroup;
 };

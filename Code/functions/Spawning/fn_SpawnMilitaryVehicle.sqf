@@ -5,6 +5,12 @@ private _possibleVehicles = [];
 
   if(_side == A3E_VAR_Side_Opfor) then {
 	_possibleVehicles = a3e_arr_Escape_MilitaryTraffic_EnemyVehicleClasses;
+	if (random 1 < 0.25) then {
+		private _armoredPool = (missionNamespace getVariable ["a3e_arr_Escape_MotorizedSearchGroup_vehicleClasses", []]) + (missionNamespace getVariable ["a3e_arr_ComCenDefence_lightArmorClasses", []]);
+		if (count _armoredPool > 0) then {
+			_possibleVehicles = _armoredPool;
+		};
+	};
 };
 if (_side == A3E_VAR_Side_Ind ) then {
 	_possibleVehicles = a3e_arr_Escape_MilitaryTraffic_EnemyVehicleClasses_Ind;

@@ -114,9 +114,17 @@ if(_extraction select 4 == "") then {
 	(_extraction select 4) setMarkerText "Evac";
 };
 
-[(_extraction select 0),(_extraction select 5)] call A3E_fnc_CreateExtractionPoint;
+private _compMode = missionNamespace getVariable ["A3E_Param_CompromisedLZ", 1];
+private _alreadyCompromised = missionNamespace getVariable ["A3E_CompromisedLZTriggered", false];
+private _remaining = count (A3E_ExtractionPositions select {(_x select 2) && !(_x select 3)});
+
+if (!_alreadyCompromised && {_remaining > 0} && {_compMode == 2 || {_compMode == 1 && {random 1 < 0.35}}}) then {
+	[_extraction select 1, _extraction select 4] spawn A3E_fnc_setupCompromisedLZ;
+} else {
+	[(_extraction select 0),(_extraction select 5)] call A3E_fnc_CreateExtractionPoint;
+};
 
 missionNamespace setvariable ["A3E_Task_ComCenter_Complete",true,true];
 
 
-[[West,"HQ"],"Glad you are still there! We prepared an evacuation point. You should have received the coordinates. Good luck!"] remoteExec ["sideChat",0,false];
+[[A3E_VAR_Side_Blufor,"HQ"],"Glad you are still there! We prepared an evacuation point. You should have received the coordinates. Good luck!"] remoteExec ["sideChat",0,false];

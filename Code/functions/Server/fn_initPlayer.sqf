@@ -50,9 +50,14 @@ if(!isNil("A3E_EscapeHasStarted")) then {
 	};
 };
 if(!_placed) then {
-	_player setpos [(A3E_StartPos select 0)+random 3.0-1.5,(A3E_StartPos select 1)+random 3.0-1.5,0];
+	private _cells = missionNamespace getVariable ["A3E_StartCells", [A3E_StartPos]];
+	private _cellIdx = missionNamespace getVariable ["A3E_NextStartCellIndex", 0];
+	private _cellPos = _cells select (_cellIdx mod (count _cells));
+	missionNamespace setVariable ["A3E_NextStartCellIndex", _cellIdx + 1];
+	_player setVariable ["A3E_StartCellPos", _cellPos, true];
+	_player setpos [(_cellPos select 0)+random 3.0-1.5,(_cellPos select 1)+random 3.0-1.5,0];
 	_player setdir (random 360);
-	diag_log format["Escape debug: %1 placed at prison.", name _player];
+	diag_log format["Escape debug: %1 placed at prison cell %2.", name _player, _cellPos];
 };
 uiSleep 0.5;
 diag_log format["Escape debug: %1 is now ready (serverside).", name _player];

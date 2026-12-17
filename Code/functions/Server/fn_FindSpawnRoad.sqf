@@ -1,6 +1,8 @@
+params [
+	["_minSpawnDistance", missionNamespace getvariable ["MinSpawnDistance", 1500]],
+	["_maxSpawnDistance", missionNamespace getvariable ["MaxSpawnDistance", 2000]]
+];
 private _referenceGroup = call A3E_fnc_getPlayerGroup;
-private _minSpawnDistance = missionNamespace getvariable ["MinSpawnDistance",1500];
-private _maxSpawnDistance =  missionNamespace getvariable ["MaxSpawnDistance",2000];
 
 private _spawnDistanceDiff = _maxSpawnDistance - _minSpawnDistance;
 private _roadSegment = objNull;

@@ -38,15 +38,19 @@ respawnButton = 0;
 
 disabledAI = 1;
 enableDebugConsole = 1;
-allowFunctionsRecompile = 1;
+allowFunctionsRecompile = 0;
 
-corpseLimit = 30;
-corpseRemovalMinTime = 600;
-corpseRemovalMaxTime = 1800; //seconds
+corpseManagerMode = 1;
+corpseLimit = 100;
+corpseRemovalMinTime = 300;
+corpseRemovalMaxTime = 1200; //seconds
 
-wreckLimit = 10;
-wreckRemovalMinTime = 600; //seconds
-wreckRemovalMaxTime = 1800; //seconds
+wreckManagerMode = 1;
+wreckLimit = 25;
+wreckRemovalMinTime = 300; //seconds
+wreckRemovalMaxTime = 1200; //seconds
+
+minPlayerDistance = 50;
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 class CfgDebriefing
@@ -146,7 +150,7 @@ class RscTitles {
 					onMouseEnter = "";
 					onMouseExit = "";
 					onMouseZChanged = "";
-					onKeyDown = "systemchat str _this;";
+					onKeyDown = "";
 				};
 			};
 			

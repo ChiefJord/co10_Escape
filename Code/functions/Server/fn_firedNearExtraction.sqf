@@ -30,10 +30,16 @@ if(count(_allowed arrayIntersect _parents) > 0 ) then {
 		};
 	};
 
+	private _lzPos = getPos _unit;
 	deletevehicle _unit;
 	//diag_log format["Extraction triggered at %1",_markerNo];
 	private _pgrp = [] call A3E_fnc_getPlayerGroup;
 	[leader _pgrp,"Stay sharp! Extraction should be on its way."] remoteExec ["groupChat",0,false];
+
+	if ((missionNamespace getVariable ["A3E_CompromisedLZTriggered", false]) || {(missionNamespace getVariable ["A3E_Param_CompromisedLZ", 1]) > 0 && {random 1 < 0.5}}) then {
+		[_lzPos] spawn A3E_fnc_comCenterCounterattack;
+		"[HQ] Enemy QRF is converging on your extraction LZ — hold them off!" remoteExec ["systemChat", 0, false];
+	};
 } else {
 	diag_log "fn_firedNearExtraction: Ammo not allowed to trigger extraction."
 };

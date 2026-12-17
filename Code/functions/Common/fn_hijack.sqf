@@ -7,6 +7,10 @@ if((_generatorTrailer getvariable ["A3E_Terminal_Hacked",false])) exitwith {syst
 
 _generatorTrailer setvariable ["A3E_Terminal_Hacked",true,true];
 [_generatorTrailer,"red","red","red"] spawn BIS_fnc_DataTerminalColor;
+if !(_generatorTrailer getVariable ["A3E_Terminal_CounterattackSent", false]) then {
+	_generatorTrailer setVariable ["A3E_Terminal_CounterattackSent", true, true];
+	[getPos _generatorTrailer] remoteExec ["A3E_fnc_comCenterCounterattack", 2];
+};
 _count = 36;
 _engineer = [(configFile >> "CfgVehicles" >> typeof _unit),"engineer",0] call BIS_fnc_returnConfigEntry;
 if (_engineer == 1) then {

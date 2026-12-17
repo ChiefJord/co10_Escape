@@ -1,4 +1,4 @@
-private _factionsArray = [A3E_VAR_Side_Ind, A3E_VAR_Side_Ind, A3E_VAR_Side_Ind , A3E_VAR_Side_Opfor];
+// Side weighting handled via selectRandomWeighted below
 
 private _minSpawnDistance = (missionNamespace getvariable["A3E_MinRoadblockSpawnDistance",1500]);
 private _maxSpawnDistance = (missionNamespace getvariable["A3E_MaxRoadblockSpawnDistance",2000]);
@@ -47,7 +47,7 @@ private _templatePositions = [_pos,_dir, selectRandom _templatesAvailable]  call
 
 [format["A3E_Roadblock_%1",count(_roadBlocks)],_pos,"hd_warning","ColorRed",false,false] call a3e_fnc_createLocationMarker;
 
-private _side = selectRandom _factionsArray;
+private _side = selectRandomWeighted [A3E_VAR_Side_Opfor, 0.4, A3E_VAR_Side_Ind, 0.6];
 private _zoneIndex = [_pos,30,_side,"ROADBLOCK"] call A3E_fnc_initLocationZone;
 
 private _zone = A3E_Zones # _zoneIndex;

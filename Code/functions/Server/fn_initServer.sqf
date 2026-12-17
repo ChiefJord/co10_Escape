@@ -610,7 +610,8 @@ call A3E_fnc_InitTraps;
             // If any member of the group is to far away from fence, then escape has started
             {
 				if(_x getvariable ["A3E_PlayerInitializedServer",false]) then {
-					if ((_x distance A3E_StartPos) > 15 && (_x distance A3E_StartPos) < 100) exitWith {
+					private _cellPos = _x getVariable ["A3E_StartCellPos", A3E_StartPos];
+					if ((_x distance _cellPos) > 15 && (_x distance _cellPos) < 100) exitWith {
 						A3E_EscapeHasStarted = true;
 						publicVariable "A3E_EscapeHasStarted";
 					};
@@ -681,6 +682,7 @@ call A3E_fnc_InitTraps;
 ["A3E_FNC_MilitaryTraffic"] call A3E_FNC_Chronos_Register;
 ["A3E_FNC_CivilianCommuters"] call A3E_FNC_Chronos_Register;
 ["A3E_FNC_TrackGroup_Update"] call A3E_FNC_Chronos_Register;
+["A3E_FNC_cleanupRemains"] call A3E_FNC_Chronos_Register;
 
 
 //Move to chronos

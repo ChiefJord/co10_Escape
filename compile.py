@@ -1,8 +1,38 @@
+import argparse
 import json
 import os
 import shutil
 import subprocess
 from datetime import datetime
+
+parser = argparse.ArgumentParser(description="Build co10_Escape missions and addons.")
+parser.add_argument("--island", help="Only build missions matching this island name or class (case-insensitive)")
+parser.add_argument("--mod", help="Only build missions matching this mod name (case-insensitive)")
+parser.add_argument("--packer", help="Path to PBO packer (cpbo.exe or PboViewer)")
+parser.add_argument("--no-pack", action="store_true", help="Assemble mission folders without packing PBOs")
+parser.add_argument("--missions-only", action="store_true", help="Only build mission PBOs, skip @addon PBOs")
+args = parser.parse_args()
+
+def find_packer(explicit_path):
+    if explicit_path:
+        return explicit_path
+    if shutil.which("cpbo.exe"):
+        return "cpbo.exe"
+    if shutil.which("armake2"):
+        return "armake2"
+    return None
+
+def pack_folder(packer_path, folder_path):
+    abs_path = os.path.abspath(folder_path)
+    name = os.path.basename(packer_path).lower()
+    if name.startswith("armake2"):
+        return subprocess.check_call([packer_path, "pack", "-f", abs_path, abs_path + ".pbo"])
+    if name.startswith("pboviewer"):
+        return subprocess.check_call([packer_path, "packFolder", f"--path={abs_path}"])
+    return subprocess.check_call([packer_path, "-y", "-p", abs_path])
+
+packer = find_packer(args.packer)
+missions_only = args.missions_only or bool(args.island)
 
 print("Loading config...") 
 with open('Configs/config.json') as json_data_file:
@@ -32,6 +62,25 @@ for the_file in os.listdir(data['BuildDir']):
     file_path = os.path.join(data['BuildDir'], the_file)
     if os.path.isfile(file_path):
         os.unlink(file_path)
+
+island_by_name = {isl['name']: isl for isl in islands}
+filtered_missions = []
+for mission in missions:
+    if args.mod and args.mod.lower() not in mission['mod'].lower():
+        continue
+    if args.island:
+        isl = island_by_name.get(mission['island'], {})
+        isl_match = (
+            args.island.lower() in mission['island'].lower()
+            or args.island.lower() in isl.get('class', '').lower()
+        )
+        if not isl_match:
+            continue
+    filtered_missions.append(mission)
+
+missions = filtered_missions
+print(f"Building {len(missions)} mission(s)...")
+
 for mission in missions:
     modname =  mission['mod']
     islandname = mission['island']
@@ -79,8 +128,15 @@ for mission in missions:
                     f.write(s)
                     f.flush()
                     f.close()
-    subprocess.call(["cpbo.exe", "-y", "-p", missiondir])
-    shutil.copyfile(missiondir + ".pbo", data['PackedDir']+'/Missions/'+mission['name']+'.'+ missionIsland['class']+'.pbo') #Copy build artifact
+    if not args.no_pack and packer:
+        pack_folder(packer, missiondir)
+        shutil.copyfile(missiondir + ".pbo", data['PackedDir']+'/Missions/'+mission['name']+'.'+ missionIsland['class']+'.pbo') #Copy build artifact
+    elif not args.no_pack and not packer:
+        print(f"No CLI PBO packer found; unpacked mission ready at: {missiondir}")
+
+if missions_only:
+    print("Done (--missions-only).")
+    raise SystemExit(0)
 t = []
 for m in missions:
     t.append(m['name'].lower())
@@ -132,9 +188,10 @@ for s in addonFolders:
     toFile += "\t};\n};"
     cfgFile.write(toFile)
     cfgFile.close()
-    subprocess.call(["cpbo.exe", "-y", "-p", data['BuildDir'] + '/addons/' + s]) #Pack folder to pbo
-    print("Done packing pbo of "+data['replace']['MISSION_FULL']+" "+missionMod['replace']['MOD'])  
-    pbos.append([s + '.pbo',missionMod['name']])
+    if not args.no_pack and packer:
+        pack_folder(packer, data['BuildDir'] + '/addons/' + s) #Pack folder to pbo
+        print("Done packing pbo of "+data['replace']['MISSION_FULL']+" "+missionMod['replace']['MOD'])
+        pbos.append([s + '.pbo',missionMod['name']])
 print("Done packing pbos. Start collecting...")    
 for addon in addons:
     if not os.path.exists(data['BuildDir']+'/addons/' + '@'+data['Missionname']+'_'+addon['name']):

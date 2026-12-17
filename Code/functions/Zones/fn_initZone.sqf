@@ -23,15 +23,25 @@ private _zoneArea = (_zoneSizeXY select 0)*(_zoneSizeXY select 1);
 //ToDo: A Zone should have a type depending on the marker color from the map, so in the future we can handcraft/discern villages and bases etc
 
 private _name = format["A3E_ZoneMarker%1",_zoneIndex];
-private _marker = createMarker [_name,_zonePosition];
-_marker setMarkerDir _zoneDir;
-_marker setMarkerShape _zoneShape;
-_marker setMarkerSize _zoneSizeXY;
-_marker setMarkerColor "ColorBlue";
-_marker setMarkerAlpha 0;
+private _marker = if (A3E_Debug) then {
+	private _m = createMarker [_name,_zonePosition];
+	_m setMarkerDir _zoneDir;
+	_m setMarkerShape _zoneShape;
+	_m setMarkerSize _zoneSizeXY;
+	_m setMarkerColor "ColorBlue";
+	_m setMarkerAlpha 0.2;
+	_m
+} else {
+	private _m = createMarkerLocal [_name,_zonePosition];
+	_m setMarkerDirLocal _zoneDir;
+	_m setMarkerShapeLocal _zoneShape;
+	_m setMarkerSizeLocal _zoneSizeXY;
+	_m setMarkerColorLocal "ColorBlue";
+	_m setMarkerAlphaLocal 0;
+	_m
+};
 
 if(A3E_Debug) then {
-	_marker setMarkerAlpha 0.2;
 	private _markerLabel = createMarker [format["A3E_ZoneMarkerLabel%1",_zoneIndex],_zonePosition];
 	_markerLabel setmarkershape "ICON";		
 	_markerLabel setmarkertype "mil_dot";
@@ -43,7 +53,7 @@ if(A3E_Debug) then {
 private _triggerRange = missionNamespace getvariable ["A3E_Param_EnemySpawnDistance",800];
 
 private _trigger = createTrigger["EmptyDetector", _zonePosition, false];
-_trigger setTriggerInterval 5;
+_trigger setTriggerInterval 10;
 private _playerGroup = [] call a3e_fnc_getPlayerGroup;
 _trigger triggerAttachVehicle [vehicle (units _playerGroup select 0)];
 _trigger setTriggerActivation["MEMBER", "PRESENT", true];
@@ -58,7 +68,7 @@ private _deactivation = format["[%1] call A3E_FNC_deactivateZone;",_zoneIndex];
 _trigger setTriggerStatements["this && time > 1",_activation,""];
 
 private _deactivationTrigger = createTrigger["EmptyDetector", _zonePosition, false];
-_deactivationTrigger setTriggerInterval 5;
+_deactivationTrigger setTriggerInterval 10;
 _deactivationTrigger triggerAttachVehicle [vehicle (units _playerGroup select 0)];
 _deactivationTrigger setTriggerActivation["MEMBER", "PRESENT", true];
 private _rectangle = false;

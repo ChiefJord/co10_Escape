@@ -7,7 +7,8 @@
 	
 	if(!(missionNamespace getvariable["A3E_Debug",false])) exitwith {
 	{
-		{deletemarker _x;} foreach _unitmarkers;
+		_x params ["_grp","_marker","_linemarker","_unitmarkers"];
+		{deletemarkerLocal _x;} foreach _unitmarkers;
 		deletemarker _marker;
 		deletemarker _linemarker;
 	} foreach _groups;
@@ -22,7 +23,7 @@
 		_marker = _x  select 1;
 		_linemarker = _x  select 2;
 		_unitmarkers = _x  select 3;
-		{deletemarker _x;} foreach _unitmarkers;
+		{deletemarkerLocal _x;} foreach _unitmarkers;
 		
 		if(!isNull _group) then 
 		{
@@ -50,7 +51,7 @@
 			{
 				private["_umarker","_markername"];
 				_markername = format["a3e_debug_unitMarker_%1_%2",_group,_foreachindex];
-				_umarker = createmarker [_markername,getposASL _x];
+				_umarker = createmarkerLocal [_markername,getposASL _x];
 				_umarker setmarkershapeLocal "ICON";		
 				_umarker setmarkertypeLocal "mil_dot";
 				_umarker setMarkerSizeLocal [0.5, 0.5];

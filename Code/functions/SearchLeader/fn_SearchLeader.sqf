@@ -38,11 +38,16 @@ if(count(_knownPositions)==0) then {
 			//There should be more patrols engaging. Command one to a known position!
 			private _kpos = (selectRandom _knownPositions);
 			//select nearest Patrol
-			private _minDis = -1;
+			private _minDisSqr = -1;
+			private _maxRangeSqr = _maxInvestigationRange * _maxInvestigationRange;
 			private _grp = grpNull;
 			{
-				if((leader _x) distance _kpos < _minDis || _minDis < 0) then {_grp = _x; _minDis = ((leader _x) distance _kpos);};
-			} foreach (_patrolsWithoutHome select {(leader _x distance _kpos) < _maxInvestigationRange});
+				private _disSqr = (leader _x) distanceSqr _kpos;
+				if (_disSqr < _maxRangeSqr && {_disSqr < _minDisSqr || {_minDisSqr < 0}}) then {
+					_grp = _x;
+					_minDisSqr = _disSqr;
+				};
+			} foreach _patrolsWithoutHome;
 			//Order patrol to investigate
 			if(!isNull _grp) then {
 				[_grp,getpos _kpos] call A3E_fnc_Search;
@@ -64,6 +69,22 @@ if(count(_knownPositions)==0) then {
 	
 	if(!isNull _kp) then {
 		_legacySearchmarker setmarkerpos getpos _kp;
+
+		private _kpPos = getPos _kp;
+		private _prevPos = missionNamespace getVariable ["A3E_PrevKnownPos", []];
+		if (count _prevPos == 0) then {
+			missionNamespace setVariable ["A3E_PrevKnownPos", _kpPos];
+		} else {
+			if ((_prevPos distance _kpPos) > 100) then {
+				private _lastAmbush = missionNamespace getVariable ["A3E_LastAmbushTime", -600];
+				if ((missionNamespace getVariable ["A3E_Param_AheadAmbush", 1]) == 1 && {diag_tickTime > (_lastAmbush + 600)}) then {
+					private _heading = _prevPos getDir _kpPos;
+					[_kpPos, _heading] call A3E_fnc_spawnAheadAmbush;
+					missionNamespace setVariable ["A3E_LastAmbushTime", diag_tickTime];
+				};
+				missionNamespace setVariable ["A3E_PrevKnownPos", _kpPos];
+			};
+		};
 	};
 	
 	//Check if we need to call an arti strike
@@ -82,14 +103,42 @@ if(count(_knownPositions)==0) then {
 			if(random 100 < 80) then {
 				diag_log ("Escape Searchleader: Calling for artillery strike!");
 				_strikesuccess = [_strikePos] call a3e_fnc_FireArtillery;
+				if ((missionNamespace getVariable ["A3E_Param_RadioIntercepts", 1]) >= 2) then {
+					{
+						if (((assignedItems _x) findIf { "radio" in (toLower _x) || {"tfar_" in (toLower _x)} || {"acre_" in (toLower _x)} }) != -1) then {
+							(format ["[Radio Intercept] Enemy artillery fire mission called on %1!", mapGridPosition _strikePos]) remoteExec ["systemChat", _x, false];
+						};
+					} forEach ([] call A3E_fnc_GetPlayers);
+				};
 			} else {
 				diag_log ("Escape Searchleader: Calling for CAS strike!");
 				_strikesuccess = [_strikePos] call a3e_fnc_CallCAS;
 			};
-			
-			//if(_strikesuccess) then {
 			missionNamespace setvariable ["A3E_var_LastArtilleryStrike",diag_tickTime];
-			//};
+		};
+	};
+
+	//Separate cooldown for enemy CAS bombing runs
+	private _lastCAS = missionNamespace getvariable ["A3E_var_LastCASStrike", 0];
+	private _casCooldown = missionNamespace getvariable ["a3e_var_cas_cooldown", 360];
+	private _casTimeThreshold = missionNamespace getvariable ["a3e_var_casTimeThreshold", 90];
+	if (diag_TickTime > (_lastCAS + _casCooldown)) then {
+		private _casCandidates = _knownPositions select {(((_x getVariable ["A3E_LastUpdated",0]) - (_x getVariable ["A3E_FirstSight",0])) >= _casTimeThreshold) && ((diag_tickTime - (_x getVariable ["A3E_LastUpdated",0])) < 60)};
+		if (count _casCandidates > 0) then {
+			private _casPos = getPos (selectRandom _casCandidates);
+			if (a3e_debug_artillery) then {
+				["Calling CAS bombing run on " + mapGridPosition _casPos] call A3E_fnc_SearchLeaderRadio;
+			};
+			diag_log "Escape Searchleader: Calling for CAS bombing run!";
+			[_casPos, 3] call a3e_fnc_CallCAS;
+			if ((missionNamespace getVariable ["A3E_Param_RadioIntercepts", 1]) >= 2) then {
+				{
+					if (((assignedItems _x) findIf { "radio" in (toLower _x) || {"tfar_" in (toLower _x)} || {"acre_" in (toLower _x)} }) != -1) then {
+						(format ["[Radio Intercept] Enemy airstrike inbound on %1!", mapGridPosition _casPos]) remoteExec ["systemChat", _x, false];
+					};
+				} forEach ([] call A3E_fnc_GetPlayers);
+			};
+			missionNamespace setVariable ["A3E_var_LastCASStrike", diag_tickTime];
 		};
 	};
 };

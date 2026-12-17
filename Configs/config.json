@@ -2,7 +2,7 @@
 	"Code" : "./Code",
 	"BuildDir" : "./Build",
 	"PackedDir" : "./Packed/",
-	"Missionname" : "co10_Escape",
+	"Missionname" : "co10_Escape_cuntic",
 	"cpbo" : "S:\\ArmA3Work\\Tools\\cpbo\\cpbo.exe",
 	"Subconfigs": [
 		"./Configs/subconfig_example.json",
@@ -24,9 +24,9 @@
 	],
 	"replace" :
 		{
-			"VERSION" : "1.10",
+			"VERSION" : "1.10 cuntic.net custom",
 			"MISSION" : "Escape",
-			"MISSION_FULL": "co10 Escape",
+			"MISSION_FULL": "co10 Escape [cuntic.net]",
 			"PLAYER_INIT" : "this setCaptive true; if(local this) then {{this unlinkItem _x;} forEach ['ItemMap','itemGPS','B_UavTerminal'];};",
 			"GAMETYPE" : "Escape"
 		},

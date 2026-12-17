@@ -133,6 +133,7 @@ class CfgFunctions
 			class watchKnownPosition {};
 			class parameterInit {};
             class createComCenters {};
+            class comCenterCounterattack {};
             class createMotorPools {};
             class createAmmoDepots {};
 			class createMortarSites {};
@@ -154,6 +155,9 @@ class CfgFunctions
 			class createStartpos {};
 			class initTraps {};
 			class updateTraps {};
+			class cleanupRemains {};
+			class spawnSupplyDrop {};
+			class setupCompromisedLZ {};
 		};
 		class Spawning
 		{
@@ -262,6 +266,7 @@ class CfgFunctions
 			class recordSighting {};
 			class ReportToHQ {};
 			class SearchLeader {};
+			class spawnAheadAmbush {};
 			class SearchLeaderInit {};
 			class SearchLeaderRadio {};
 			class CreateKnownPosition {};

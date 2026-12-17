@@ -5,7 +5,7 @@ private _marker = _zone get "marker";
 private _area = _zone get "zonearea";
 
 private _sides = [A3E_VAR_Side_Ind,A3E_VAR_Side_Ind,A3E_VAR_Side_Ind];
-if(_zoneArea > 5000) then {
+if(_area > 5000) then {
 	_sides pushBack A3E_VAR_Side_Opfor;
 };
 
@@ -34,7 +34,6 @@ switch (_spawnCount) do
 
 private _edgeSum2 = ((getMarkerSize _marker # 0)+(getMarkerSize _marker # 1))/2;
 private _patrolCount = ceil(_patrolsPerSqmSqrt * sqrt(_area))+round(_edgeSum2/100);
-systemchat str _patrolCount;
 private _groups = [];
 
 //General purpose patrol groups
@@ -46,7 +45,6 @@ for "_x" from 1 to _patrolCount do {
 	_groups pushBack _grp;
 	_grp setvariable ["A3E_PatrolZone_Index",_zoneIndex];
 	[_grp, _marker] call A3E_fnc_Patrol;
-	[_grp] call A3E_fnc_TrackGroup_Add;
 };
 
 

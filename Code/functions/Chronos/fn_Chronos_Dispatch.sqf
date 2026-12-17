@@ -15,7 +15,7 @@ _handle = _process select 5;
 if(_calltype == "call") then {
 	switch (typename _function) do {
 		case "STRING": {
-			call compile format["call %1;",_function];
+			call (missionNamespace getVariable [_function, {}]);
 		};
 		case "CODE": {
 			call _function;
@@ -27,7 +27,7 @@ if(_calltype == "call") then {
 } else {
 	switch (typename _function) do {
 		case "STRING": {
-			_return = call compile format["_return = [] spawn %1;_return",_function];
+			_return = [] spawn (missionNamespace getVariable [_function, {}]);
 		};
 		case "CODE": {
 			_return = [] spawn _function;

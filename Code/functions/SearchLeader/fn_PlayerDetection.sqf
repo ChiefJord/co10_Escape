@@ -1,34 +1,22 @@
-private _worldCenter = worldSize / 2;
-//systemchat "Reset detection triggers";
+missionNamespace setVariable ["A3E_var_PlayerCanBeDetected", true];
 
-
-missionNamespace setvariable ["A3E_var_PlayerCanBeDetected",true];
-
-private _opforTrigger = missionNamespace getVariable["A3E_OpforDetectionTrigger",objNull];
-	
-if(!isNull _opforTrigger) then {
-	deletevehicle _opforTrigger;
-};	
-	
-_opforTrigger = createTrigger["EmptyDetector", [_worldCenter, _worldCenter, 0],false];
-_opforTrigger setTriggerInterval 5;
-_opforTrigger setTriggerArea[_worldCenter, _worldCenter, 0, true];
-_opforTrigger setTriggerActivation[A3E_VAR_Side_Blufor_Str, A3E_VAR_Side_Opfor_Str+" D", false];
-_opforTrigger setTriggerStatements["this && A3E_var_PlayerCanBeDetected", format["[""%1""] spawn A3E_FNC_ReportToHQ;",str A3E_VAR_Side_Opfor], ""];
-
-missionNamespace setVariable["A3E_OpforDetectionTrigger",_opforTrigger];
-
-
-private _indepTrigger = missionNamespace getVariable["A3E_IndepDetectionTrigger",objNull];
-	
-if(!isNull _indepTrigger) then {
-	deletevehicle _indepTrigger;
-};	
-
-_indepTrigger = createTrigger["EmptyDetector", [_worldCenter, _worldCenter, 0],false];
-_indepTrigger setTriggerInterval 5;
-_indepTrigger setTriggerArea[_worldCenter, _worldCenter, 0, true];
-_indepTrigger setTriggerActivation[A3E_VAR_Side_Blufor_Str, A3E_VAR_Side_Ind_Str+" D", false];
-_indepTrigger setTriggerStatements["this && A3E_var_PlayerCanBeDetected", format["[""%1""] spawn A3E_FNC_ReportToHQ;",str A3E_VAR_Side_Ind], ""];
-
-missionNamespace setVariable["A3E_IndepDetectionTrigger",_indepTrigger];
+if !(missionNamespace getVariable ["A3E_DetectionLoopRunning", false]) then {
+	missionNamespace setVariable ["A3E_DetectionLoopRunning", true];
+	[] spawn {
+		while {true} do {
+			sleep 5;
+			if (missionNamespace getVariable ["A3E_var_PlayerCanBeDetected", false]) then {
+				private _players = [] call A3E_fnc_GetPlayers;
+				if (count _players > 0) then {
+					private _threshold = missionNamespace getVariable ["A3E_var_DetectionKnowledgeThreshold", 2.5];
+					{
+						private _side = _x;
+						if (_players findIf { !(captive _x) && { (_side knowsAbout (vehicle _x)) >= _threshold } } != -1) exitWith {
+							[str _side] spawn A3E_FNC_ReportToHQ;
+						};
+					} forEach [A3E_VAR_Side_Opfor, A3E_VAR_Side_Ind];
+				};
+			};
+		};
+	};
+};

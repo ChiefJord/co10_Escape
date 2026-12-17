@@ -201,6 +201,75 @@ class Params
 		livechanges = 1;
 		default = 0;
 	};
+	class A3E_Param_StartVehicle
+	{
+		title="Damaged low-fuel offroad near starting prison";
+		values[]={0,1};
+		texts[]={"Disabled","Enabled"};
+		default = 0;
+	};
+	class A3E_Param_ComCenterCounterattack
+	{
+		title="ComCenter hack counterattack";
+		values[]={0,1};
+		texts[]={"Disabled","Enabled"};
+		livechanges = 1;
+		default = 1;
+	};
+	class A3E_Param_CorpseLimit
+	{
+		title="Maximum corpses";
+		values[]={20,35,50,75,100};
+		texts[]={"20","35","50","75","100"};
+		livechanges = 1;
+		default = 50;
+	};
+	class A3E_Param_WreckLimit
+	{
+		title="Maximum vehicle wrecks";
+		values[]={5,10,15,25};
+		texts[]={"5","10","15","25"};
+		livechanges = 1;
+		default = 10;
+	};
+	class A3E_Param_SplitStart
+	{
+		title="Split-cell prison start";
+		values[]={0,1,2};
+		texts[]={"Disabled","Random (50%)","Always"};
+		default = 0;
+	};
+	class A3E_Param_AheadAmbush
+	{
+		title="SearchLeader ahead-of-vector ambush";
+		values[]={0,1};
+		texts[]={"Disabled","Enabled"};
+		livechanges = 1;
+		default = 1;
+	};
+	class A3E_Param_SupplyDrops
+	{
+		title="Random supply drops";
+		values[]={0,1};
+		texts[]={"Disabled","Enabled"};
+		livechanges = 1;
+		default = 1;
+	};
+	class A3E_Param_CompromisedLZ
+	{
+		title="Compromised ambush extraction LZ";
+		values[]={0,1,2};
+		texts[]={"Disabled","Random (35%)","Always"};
+		default = 1;
+	};
+	class A3E_Param_RadioIntercepts
+	{
+		title="Enemy radio intercepts (requires radio)";
+		values[]={0,1,2};
+		texts[]={"Disabled","Sightings only (no Arti/CAS warning)","All (includes Arti/CAS)"};
+		livechanges = 1;
+		default = 1;
+	};
 	class A3E_Param_Spacer4
     {
             title = "==================== Statistic Settings ====================";
