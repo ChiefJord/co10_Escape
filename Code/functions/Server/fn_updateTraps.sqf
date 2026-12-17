@@ -6,16 +6,18 @@ private _despawnDistance = 2*_spawnDistance;
 private _pathTypes = missionnameSpace getvariable ["A3E_Trap_Pathes" ,["TRACK", "TRAIL"]];
 //Despawn
 private _tmpTraps = []+A3E_Traps;
+private _despawnDistanceSqr = _despawnDistance * _despawnDistance;
 {
 	private _trap = _x;
 	if(!alive _trap) then {
 		A3E_Traps deleteAt (A3E_Traps find _trap);
+		continue;
 	};
 	
 	// is one player below despawn distance?
 	private _playerNear = false;
 	{
-		if(_x distance _trap < _despawnDistance) exitWith {
+		if(_x distanceSqr _trap < _despawnDistanceSqr) exitWith {
 			_playerNear = true;
 		};
 	} foreach _players;

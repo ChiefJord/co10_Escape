@@ -1,4 +1,5 @@
-private _maxGroups = missionNamespace getvariable ["A3E_MaxMilitaryTrafficGroups",5];
+private _baseMax = missionNamespace getvariable ["A3E_MaxMilitaryTrafficGroups",5];
+private _maxGroups = if (missionNamespace getVariable ["A3E_Task_ComCenter_Complete", false]) then { _baseMax + 2 } else { _baseMax };
 private _MinSpawnCircleDistance = missionNamespace getvariable ["A3E_MinSpawnCircleDistance",800];
 private _MaxSpawnCircleDistance = missionNamespace getvariable ["A3E_MaxSpawnCircleDistance",1500];
 private _removalDistance = missionNamespace getvariable ["A3E_UnitRemovalDistance",2000];

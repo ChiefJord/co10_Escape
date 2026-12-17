@@ -141,6 +141,20 @@ if(count(_knownPositions)==0) then {
 			missionNamespace setVariable ["A3E_var_LastCASStrike", diag_tickTime];
 		};
 	};
+
+	//More frequent smoke (and night flare) mortar marking
+	private _lastSmoke = missionNamespace getVariable ["A3E_var_LastSmokeStrike", 0];
+	private _smokeCooldown = missionNamespace getVariable ["a3e_var_smoke_cooldown", 240];
+	private _smokeTimeThreshold = missionNamespace getVariable ["a3e_var_smokeTimeThreshold", 30];
+	if (diag_TickTime > (_lastSmoke + _smokeCooldown)) then {
+		private _smokeCandidates = _knownPositions select {(((_x getVariable ["A3E_LastUpdated",0]) - (_x getVariable ["A3E_FirstSight",0])) >= _smokeTimeThreshold) && ((diag_tickTime - (_x getVariable ["A3E_LastUpdated",0])) < 60)};
+		if (count _smokeCandidates > 0) then {
+			private _smokePos = getPos (selectRandom _smokeCandidates);
+			if (([_smokePos, "SMOKE"] call a3e_fnc_FireArtillery)) then {
+				missionNamespace setVariable ["A3E_var_LastSmokeStrike", diag_tickTime];
+			};
+		};
+	};
 };
 private _grouplist = missionNamespace getvariable ["A3E_StatusOfPatrols",[]];
 /*{

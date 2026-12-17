@@ -36,6 +36,16 @@ Respawn = "INSTANT";
 RespawnDelay = 5;
 respawnButton = 0;
 
+ReviveMode = 1;
+ReviveUnconsciousStateMode = 0;
+ReviveRequiredTrait = 0;
+ReviveRequiredItems = 0;
+ReviveRequiredItemsFakConsumed = 0;
+ReviveDelay = 6;
+ReviveMedicSpeedMultiplier = 2;
+ReviveForceRespawnDelay = 999999;
+ReviveBleedOutDelay = 999999;
+
 disabledAI = 1;
 enableDebugConsole = 1;
 allowFunctionsRecompile = 0;

@@ -171,6 +171,13 @@ class Params
 		texts[]={"Disabled","Enabled"};
 		default = 0;
 	};
+	class A3E_Param_ReviveSystem
+	{
+		title="Revive System (ignored if ACE Medical is loaded)";
+		values[]={0,1};
+		texts[]={"BIS Native Revive","Legacy AT_Revive"};
+		default = 0;
+	};
 	class A3E_Param_ReviveView
 	{
 		title="Unconscious View";

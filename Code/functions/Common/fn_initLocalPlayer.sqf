@@ -61,11 +61,15 @@ if (isMultiplayer) then {
 waituntil{sleep 0.1;!isNil("A3E_ParamsParsed")};
 AT_Revive_Camera = A3E_Param_ReviveView;
 
-//If no ACE use ATR revive
+//If no ACE use selected revive system
 if (isClass(configFile >> "CfgPatches" >> "ACE_Medical")) then {
 	player setVariable ["ACE_Revive_isUnconscious", false, true];
 } else {
-	call ATR_FNC_ReviveInit;
+	if ((missionNamespace getVariable ["A3E_Param_ReviveSystem", 0]) == 1) then {
+		player setVariable ["bis_revive_disableRevive", true, true];
+		if (!isNil "BIS_fnc_disableRevive") then { [player] call BIS_fnc_disableRevive; };
+		call ATR_FNC_ReviveInit;
+	};
 };
 
 call compile preprocessFile "Scripts\AT\dronehack_init.sqf";

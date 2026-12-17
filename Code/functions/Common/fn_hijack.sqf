@@ -22,7 +22,7 @@ private _stateSteps = floor(_count/3);
 private _state1 = _count-(_stateSteps)*0;
 private _state2 = _count-(_stateSteps)*1;
 private _state3 = _count-(_stateSteps)*2;
-while {(_count > 0) && (_unit distance _generatorTrailer < 3) && !(_unit getVariable ["AT_Revive_isUnconscious",false])} do
+while {(_count > 0) && (_unit distance _generatorTrailer < 3) && {(lifeState _unit) != "INCAPACITATED"} && {!(_unit getVariable ["AT_Revive_isUnconscious",false])} && {!(_unit getVariable ["ACE_Revive_isUnconscious",false])}} do
 {
 	_text = "Hacking " + str _count;
 	if(_count==_state1) then {
@@ -41,7 +41,7 @@ while {(_count > 0) && (_unit distance _generatorTrailer < 3) && !(_unit getVari
 };
 
 [_generatorTrailer,0] spawn BIS_fnc_DataTerminalAnimate;
-_isUnconscious = _unit getVariable ["AT_Revive_isUnconscious",false];
+_isUnconscious = ((lifeState _unit) == "INCAPACITATED") || {_unit getVariable ["AT_Revive_isUnconscious",false]} || {_unit getVariable ["ACE_Revive_isUnconscious",false]};
 if (_count > 0 && _isUnconscious) exitWith {
     cutText ["Hacking aborted!", "Plain", 1];
 	_generatorTrailer setvariable ["A3E_Terminal_Hacked",false,true];

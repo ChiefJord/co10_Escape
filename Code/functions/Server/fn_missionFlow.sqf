@@ -47,12 +47,12 @@ if(isServer) then {
 	_trigger setTriggerActivation["NONE", "PRESENT", false];
 	_trigger setTriggerTimeout [0, 0, 0, false];
 	A3E_fnc_InlineEverybodyUnconscious = {
-		private _return = 	(
-								((([] call A3E_fnc_GetPlayers) findIf {!(_x getVariable ["AT_Revive_isUnconscious",false]);}) == -1) 
-							OR 	((([] call A3E_fnc_GetPlayers) findIf {!(_x getVariable ["ACE_Revive_isUnconscious",false]);}) == -1)
-							);
-		_return;
-	
+		private _players = [] call A3E_fnc_GetPlayers;
+		(_players findIf {
+			(lifeState _x) != "INCAPACITATED"
+			&& {!(_x getVariable ["AT_Revive_isUnconscious", false])}
+			&& {!(_x getVariable ["ACE_Revive_isUnconscious", false])}
+		}) == -1
 	};
 	_trigger setTriggerStatements["A3E_EscapeHasStarted && ([] call A3E_fnc_InlineEverybodyUnconscious)", "missionNamespace setvariable [""a3e_var_Escape_AllPlayersDead"",true,true];[] spawn A3E_FNC_FailTasks;", ""];
 	

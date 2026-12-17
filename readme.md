@@ -97,9 +97,10 @@ For the old compilation method you may run `compile.py` from the main folder but
 
 ## Custom Fork Changes
 
-This fork adds gameplay variety, AI/vehicle improvements, and performance optimizations:
+This fork adds gameplay variety and AI/vehicle improvements:
 
 ### New Features & Parameters
+- **BIS Native Revive / Legacy Revive toggle** (`A3E_Param_ReviveSystem`, default: `BIS Native Revive`): Switch between Arma 3's native BIS Revive (anyone can revive, no FAK required, infinite bleedout) and `Legacy AT_Revive` (ignored if ACE Medical is loaded).
 - **Damaged low-fuel offroad near starting prison** (`A3E_Param_StartVehicle`, default: `Disabled`): Spawns an empty `C_Offroad_01_F` with 3–7% fuel and 40–65% damage near the prison.
 - **Split-cell prison start** (`A3E_Param_SplitStart`, default: `Disabled`): Places 2 secondary holding cells 120–200 m from the main prison and distributes players across them.
 - **ComCenter hack counterattack** (`A3E_Param_ComCenterCounterattack`, default: `Enabled`): Starting a ComCenter hack dispatches an Attack Helicopter plus either a Reinforcement Truck (750–1200 m away) or a Drop Chopper with paratroopers.
@@ -107,13 +108,14 @@ This fork adds gameplay variety, AI/vehicle improvements, and performance optimi
 - **Random supply drops** (`A3E_Param_SupplyDrops`, default: `Enabled`): Paradrops either a stocked supply crate (weapons, AT, medkits, toolkit, grenades, smokes, maps/compasses) or a light armored vehicle with gear, marked with green smoke and a map marker, attracting nearby patrols.
 - **Compromised ambush extraction LZ** (`A3E_Param_CompromisedLZ`, default: `Random (35%)`): Primary LZ can be an enemy ambush with a destructible/sabotageable comms jammer; destroying it reveals the backup extraction LZ, and popping smoke at extraction can trigger a final QRF wave.
 - **Enemy radio intercepts** (`A3E_Param_RadioIntercepts`, default: `Sightings only`): Players carrying a radio (`ItemRadio` / TFAR / ACRE) receive intercepts when enemies start/finish calling in a sighting (plus optional Artillery/CAS warnings).
-- **Corpse & wreck limits** (`A3E_Param_CorpseLimit`, default: `50`; `A3E_Param_WreckLimit`, default: `10`): Enables engine corpse/wreck managers with player-proximity protection (`50 m`) and Chronos trimming.
+- **Corpse & wreck limits** (`A3E_Param_CorpseLimit`, default: `50`; `A3E_Param_WreckLimit`, default: `10`): Enables engine corpse/wreck managers with player-proximity protection (`50 m`).
 
-### AI, Vehicle & Performance Tweaks
+### AI & Vehicle Tweaks
 - **Armored traffic & combat engagement:** Raised `A3E_MaxMilitaryTrafficGroups` (`3` → `5`), balanced traffic sides (50/50 OPFOR/Ind), increased armored vehicle odds, and made traffic switch to `SAD` (`COMBAT`) for at least 30s when engaging instead of driving away.
 - **Side weighting:** Updated Infantry Patrols and Roadblocks to 40% primary enemy / 60% Independent.
 - **Radio move-to-cover:** On-foot soldiers selected to report a sighting move to nearby cover (up to 5s) before starting the 10s radio call.
 - **Separate CAS bombing runs:** Added an independent bombing-only CAS jet cooldown alongside the existing artillery/mixed-CAS roll.
+- **Smoke & night flare mortar marking:** Added a separate SearchLeader mortar fire mode (`"SMOKE"`, `240s` cooldown, `30s` sighting threshold) that fires 3 smoke rounds (plus flares at night) to mark reported positions without affecting HE artillery cooldown or causing nearby enemies to flee.
 
 ### Building Single Maps on Linux (`compile.py`)
 `compile.py` now supports filtering and native Linux `armake2` packing:

@@ -1,2 +1,1 @@
-private _list =  ([] call BIS_fnc_listPlayers) select {alive _x};
-_list;
+allPlayers select {alive _x && {!(typeOf _x isEqualTo "HeadlessClient_F")}}
