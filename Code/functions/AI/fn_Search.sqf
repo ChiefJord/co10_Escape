@@ -13,7 +13,7 @@ _oncomplete = format["if(isserver) then {[group this] spawn a3e_fnc_Patrol;};"];
 
 
 
-_waypoint = [_group,_targetposition,"SAD","LINE","FULL","COMBAT",_oncomplete] call a3e_fnc_move;
+_waypoint = [_group,_targetposition,"SAD","LINE","NORMAL","COMBAT",_oncomplete] call a3e_fnc_move;
 
 if(!isNil("_waypoint")) then {
 	_waypoint setWaypointTimeout [0, 20, 6];

@@ -61,6 +61,18 @@ if (isMultiplayer) then {
 waituntil{sleep 0.1;!isNil("A3E_ParamsParsed")};
 AT_Revive_Camera = A3E_Param_ReviveView;
 
+if ((missionNamespace getVariable ["A3E_Param_DisableFatigue", 1]) == 1) then {
+	player enableFatigue false;
+	player enableStamina false;
+};
+player addEventHandler ["Respawn", {
+	params ["_unit"];
+	if ((missionNamespace getVariable ["A3E_Param_DisableFatigue", 1]) == 1) then {
+		_unit enableFatigue false;
+		_unit enableStamina false;
+	};
+}];
+
 //If no ACE use selected revive system
 if (isClass(configFile >> "CfgPatches" >> "ACE_Medical")) then {
 	player setVariable ["ACE_Revive_isUnconscious", false, true];

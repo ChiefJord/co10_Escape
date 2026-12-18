@@ -108,6 +108,8 @@ This fork adds gameplay variety and AI/vehicle improvements:
 - **Random supply drops** (`A3E_Param_SupplyDrops`, default: `Enabled`): Paradrops either a stocked supply crate (weapons, AT, medkits, toolkit, grenades, smokes, maps/compasses) or a light armored vehicle with gear, marked with green smoke and a map marker, attracting nearby patrols.
 - **Compromised ambush extraction LZ** (`A3E_Param_CompromisedLZ`, default: `Random (35%)`): Primary LZ can be an enemy ambush with a destructible/sabotageable comms jammer; destroying it reveals the backup extraction LZ, and popping smoke at extraction can trigger a final QRF wave.
 - **Enemy radio intercepts** (`A3E_Param_RadioIntercepts`, default: `Sightings only`): Players carrying a radio (`ItemRadio` / TFAR / ACRE) receive intercepts when enemies start/finish calling in a sighting (plus optional Artillery/CAS warnings).
+- **Player Fatigue & Stamina** (`A3E_Param_DisableFatigue`, default: `Disabled`): Disables Arma 3 fatigue and stamina for all players on join and respawn.
+- **Custom Feature Trigger Log (Admin Chat)** (`A3E_Param_FeatureDebugChat`, default: `Disabled`): Prints `[Feature Log]` chat notifications to the admin/host when custom features without built-in chat messages trigger (start vehicle, split-cell start, ComCenter counterattack, ahead ambush, compromised LZ, bombing-only CAS, and smoke mortar marking).
 - **Corpse & wreck limits** (`A3E_Param_CorpseLimit`, default: `50`; `A3E_Param_WreckLimit`, default: `10`): Enables engine corpse/wreck managers with player-proximity protection (`50 m`).
 
 ### AI & Vehicle Tweaks
@@ -115,7 +117,7 @@ This fork adds gameplay variety and AI/vehicle improvements:
 - **Side weighting:** Updated Infantry Patrols and Roadblocks to 40% primary enemy / 60% Independent.
 - **Radio move-to-cover:** On-foot soldiers selected to report a sighting move to nearby cover (up to 5s) before starting the 10s radio call.
 - **Separate CAS bombing runs:** Added an independent bombing-only CAS jet cooldown alongside the existing artillery/mixed-CAS roll.
-- **Smoke & night flare mortar marking:** Added a separate SearchLeader mortar fire mode (`"SMOKE"`, `240s` cooldown, `30s` sighting threshold) that fires 3 smoke rounds (plus flares at night) to mark reported positions without affecting HE artillery cooldown or causing nearby enemies to flee.
+- **Smoke & night flare mortar marking:** Added a separate SearchLeader mortar fire mode (`"SMOKE"`, `240s` cooldown, `30s` sighting threshold) that fires 6 smoke rounds (plus flares at night) to mark reported positions without affecting HE artillery cooldown or causing nearby enemies to flee.
 
 ### Building Single Maps on Linux (`compile.py`)
 `compile.py` now supports filtering and native Linux `armake2` packing:

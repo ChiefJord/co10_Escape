@@ -277,6 +277,13 @@ class Params
 		livechanges = 1;
 		default = 1;
 	};
+	class A3E_Param_DisableFatigue
+	{
+		title="Player Fatigue & Stamina";
+		values[]={0,1};
+		texts[]={"Enabled (Vanilla)","Disabled"};
+		default = 1;
+	};
 	class A3E_Param_Spacer4
     {
             title = "==================== Statistic Settings ====================";
@@ -374,6 +381,21 @@ class Params
 		values[]={0,1};
 		texts[]={"Off","On"};
 		livechanges = 1;
+		default = 0;
+	};
+	class A3E_Param_FeatureDebugChat
+	{
+		title="Custom Feature Trigger Log (Admin Chat)";
+		values[]={0,1};
+		texts[]={"Disabled","Enabled"};
+		livechanges = 1;
+		default = 0;
+	};
+	class A3E_Param_Spacer8
+	{
+		title = "============================================================";
+		values[] = {0};
+		texts[] = {""};
 		default = 0;
 	};
 };

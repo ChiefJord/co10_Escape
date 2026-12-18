@@ -119,6 +119,10 @@ private _alreadyCompromised = missionNamespace getVariable ["A3E_CompromisedLZTr
 private _remaining = count (A3E_ExtractionPositions select {(_x select 2) && !(_x select 3)});
 
 if (!_alreadyCompromised && {_remaining > 0} && {_compMode == 2 || {_compMode == 1 && {random 1 < 0.35}}}) then {
+	diag_log format["[Feature Log] Compromised extraction LZ triggered at %1", mapGridPosition (_extraction select 1)];
+	if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+		[format ["[Feature Log] Compromised extraction LZ triggered at %1", mapGridPosition (_extraction select 1)], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+	};
 	[_extraction select 1, _extraction select 4] spawn A3E_fnc_setupCompromisedLZ;
 } else {
 	[(_extraction select 0),(_extraction select 5)] call A3E_fnc_CreateExtractionPoint;

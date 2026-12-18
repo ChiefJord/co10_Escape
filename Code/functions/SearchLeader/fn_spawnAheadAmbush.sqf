@@ -6,8 +6,13 @@ params [["_originPos", [0, 0, 0]], ["_heading", 0], ["_dist", 450 + random 200]]
 private _reconTypes = missionNamespace getVariable ["A3E_arr_recon_InfantryTypes", missionNamespace getVariable ["a3e_arr_Escape_InfantryTypes", []]];
 if (count _reconTypes == 0) exitWith {};
 
+if ((_originPos distance2D [0, 0, 0]) < 1) exitWith {};
 private _fallback = _originPos getPos [_dist, _heading + (random 40 - 20)];
 private _ambushPos = [_fallback, 0, 80, 3, 0, 0.35, 0, [], [_fallback, _fallback]] call BIS_fnc_findSafePos;
+if (isNil "_ambushPos" || {!(_ambushPos isEqualType [])} || {count _ambushPos < 2} || {(_ambushPos distance2D [0, 0, 0]) < 1}) then {
+	_ambushPos = _fallback;
+};
+if ((_ambushPos distance2D [0, 0, 0]) < 1) exitWith {};
 
 // Do not spawn right on top of any player
 private _players = [] call A3E_fnc_GetPlayers;
@@ -23,6 +28,10 @@ for "_i" from 1 to 2 do {
 
 private _wp = _grp addWaypoint [_ambushPos, 0];
 _wp setWaypointType "HOLD";
+diag_log format["[Feature Log] Ahead-of-vector ambush spawned at %1", mapGridPosition _ambushPos];
+if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+	[format ["[Feature Log] Ahead-of-vector ambush spawned at %1", mapGridPosition _ambushPos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+};
 _wp setWaypointBehaviour "STEALTH";
 _wp setWaypointCombatMode "RED";
 _wp setWaypointSpeed "LIMITED";

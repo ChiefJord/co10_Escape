@@ -1,4 +1,4 @@
-private _knownPositions =  missionNamespace getvariable ["A3E_KnownPositions",[]];
+private _knownPositions = (missionNamespace getvariable ["A3E_KnownPositions",[]]) select {!isNull _x && {((getPos _x) distance2D [0,0,0]) >= 1}};
 private _legacySearchmarker = missionNamespace getvariable ["A3E_LegacySearchMarker","noMarker"];
 
 
@@ -30,13 +30,23 @@ if(count(_knownPositions)==0) then {
 			["Creating legacy searchzone."] call A3E_fnc_SearchLeaderRadio;
 	};
 
+	//Find newest Known Position
+	private _lastUpdate = -1;
+	private _kp = objNull;
+	{
+		if(_x getvariable ["A3E_LastUpdated",0] > _lastUpdate) then {
+			_lastUpdate = _x getvariable ["A3E_LastUpdated",0];
+			_kp = _x;
+		};
+	} foreach _knownPositions;
+
 	//How many are troops are idling
 	private _sad = (_groups select {(_x getvariable ["A3E_TaskState","IDLE"]) == "SAD"});
 	private _patrolsWithoutHome = _patrols select {_x getvariable ["a3e_homeMarker","noMarker"] == "noMarker"};
 	if(count(_sad)<=count(_patrols)) then {
 		if(count(_patrolsWithoutHome)>0) then {
-			//There should be more patrols engaging. Command one to a known position!
-			private _kpos = (selectRandom _knownPositions);
+			//There should be more patrols engaging. Command one to the latest known position!
+			private _kpos = if (!isNull _kp) then { _kp } else { selectRandom _knownPositions };
 			//select nearest Patrol
 			private _minDisSqr = -1;
 			private _maxRangeSqr = _maxInvestigationRange * _maxInvestigationRange;
@@ -58,19 +68,31 @@ if(count(_knownPositions)==0) then {
 	
 	
 	//Put legacy marker to newest KP
-	private _lastUpdate = 0;
-	private _kp = objNull;
-	{
-		if(_x getvariable ["A3E_LastUpdated",0] > _lastUpdate) then {
-			_lastUpdate = _x getvariable ["A3E_LastUpdated",0];
-			_kp = _x;
-		};
-	} foreach _knownPositions;
 	
 	if(!isNull _kp) then {
-		_legacySearchmarker setmarkerpos getpos _kp;
-
 		private _kpPos = getPos _kp;
+		_legacySearchmarker setmarkerpos _kpPos;
+
+		//Update existing SAD groups: combat groups anchor in place to fight from cover, non-combat groups follow newest Known Position (or return to PATROL if > max range)
+		{
+			private _wpPos = waypointPosition [_x, 1];
+			if ([_x] call A3E_fnc_InCombat) then {
+				if !(_x getVariable ["A3E_CombatAnchored", false]) then {
+					_x setVariable ["A3E_CombatAnchored", true];
+					[_x, 1] setWaypointPosition [getPos (leader _x), 0];
+				};
+			} else {
+				_x setVariable ["A3E_CombatAnchored", false];
+				if (((leader _x) distance _kpPos) > _maxInvestigationRange) then {
+					[_x] call A3E_fnc_Patrol;
+				} else {
+					if ((_wpPos distance2D _kpPos) > 100) then {
+						[_x, _kpPos] call A3E_fnc_Search;
+					};
+				};
+			};
+		} forEach _sad;
+
 		private _prevPos = missionNamespace getVariable ["A3E_PrevKnownPos", []];
 		if (count _prevPos == 0) then {
 			missionNamespace setVariable ["A3E_PrevKnownPos", _kpPos];
@@ -130,13 +152,18 @@ if(count(_knownPositions)==0) then {
 				["Calling CAS bombing run on " + mapGridPosition _casPos] call A3E_fnc_SearchLeaderRadio;
 			};
 			diag_log "Escape Searchleader: Calling for CAS bombing run!";
-			[_casPos, 3] call a3e_fnc_CallCAS;
+			private _casType = selectRandom [0, 2, 3, 3];
+			[_casPos, _casType] call a3e_fnc_CallCAS;
 			if ((missionNamespace getVariable ["A3E_Param_RadioIntercepts", 1]) >= 2) then {
 				{
 					if (((assignedItems _x) findIf { "radio" in (toLower _x) || {"tfar_" in (toLower _x)} || {"acre_" in (toLower _x)} }) != -1) then {
 						(format ["[Radio Intercept] Enemy airstrike inbound on %1!", mapGridPosition _casPos]) remoteExec ["systemChat", _x, false];
 					};
 				} forEach ([] call A3E_fnc_GetPlayers);
+			} else {
+				if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+					[format ["[Feature Log] Bombing-only CAS run called on %1", mapGridPosition _casPos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+				};
 			};
 			missionNamespace setVariable ["A3E_var_LastCASStrike", diag_tickTime];
 		};
@@ -151,6 +178,10 @@ if(count(_knownPositions)==0) then {
 		if (count _smokeCandidates > 0) then {
 			private _smokePos = getPos (selectRandom _smokeCandidates);
 			if (([_smokePos, "SMOKE"] call a3e_fnc_FireArtillery)) then {
+				diag_log format["[Feature Log] Mortar smoke marking fired on %1", mapGridPosition _smokePos];
+				if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+					[format ["[Feature Log] Mortar smoke marking fired on %1", mapGridPosition _smokePos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+				};
 				missionNamespace setVariable ["A3E_var_LastSmokeStrike", diag_tickTime];
 			};
 		};

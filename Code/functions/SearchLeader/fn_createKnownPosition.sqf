@@ -1,5 +1,7 @@
 params["_detectedUnitsPosition","_accuracy"];
 
+if (isNil "_detectedUnitsPosition" || {!(_detectedUnitsPosition isEqualType [])} || {count _detectedUnitsPosition < 2} || {(_detectedUnitsPosition distance2D [0,0,0]) < 1}) exitWith {};
+
 private _knownPositionHelperObject = missionNamespace getvariable ["a3e_var_knownPositionHelperObject","Land_HelipadEmpty_F"];
 private _knownPositionMinDistance =  missionNamespace getvariable ["a3e_var_knownPositionMinDistance",100];
 

@@ -3,6 +3,11 @@ if ((missionNamespace getVariable ["A3E_Param_ComCenterCounterattack", 1]) != 1)
 
 params [["_targetPos", [0, 0, 0]]];
 
+diag_log format["[Feature Log] ComCenter counterattack triggered at %1", mapGridPosition _targetPos];
+if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+	[format ["[Feature Log] ComCenter counterattack triggered at %1", mapGridPosition _targetPos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+};
+
 private _enemyFrequency = missionNamespace getVariable ["A3E_Param_EnemyFrequency", 2];
 private _minSkill = missionNamespace getVariable ["a3e_var_Escape_enemyMinSkill", 0.3];
 private _maxSkill = missionNamespace getVariable ["a3e_var_Escape_enemyMaxSkill", 0.6];

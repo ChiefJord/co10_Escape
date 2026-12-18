@@ -1,12 +1,16 @@
 if (!isServer) exitWith {};
 if ((missionNamespace getVariable ["A3E_Param_SupplyDrops", 1]) != 1) exitWith {};
 
-private _players = [] call A3E_fnc_GetPlayers;
+private _players = ([] call A3E_fnc_GetPlayers) select {((getPos _x) distance2D [0,0,0]) >= 1};
 if (count _players == 0) exitWith {};
 
 private _anchor = getPos (selectRandom _players);
 private _fallback = _anchor getPos [650, random 360];
 private _dropPos = [_anchor, 500, 900, 8, 0, 0.3, 0, [], [_fallback, _fallback]] call BIS_fnc_findSafePos;
+if (isNil "_dropPos" || {!(_dropPos isEqualType [])} || {count _dropPos < 2} || {(_dropPos distance2D [0,0,0]) < 1}) then {
+	_dropPos = _fallback;
+};
+if ((_dropPos distance2D [0,0,0]) < 1) exitWith {};
 
 private _isVehicle = (random 1 < 0.5);
 private _obj = objNull;

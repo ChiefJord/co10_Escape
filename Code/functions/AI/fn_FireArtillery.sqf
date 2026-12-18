@@ -12,7 +12,8 @@ _success = false;
 		if (_mode == "SMOKE") then {
 			private _smokeList = _ammoList select { "smoke" in (toLower _x) };
 			if (count _smokeList > 0) then {
-				_selectedAmmo = _smokeList select 0;
+				private _whiteIdx = _smokeList findIf { "white" in (toLower _x) };
+				_selectedAmmo = _smokeList select (if (_whiteIdx != -1) then { _whiteIdx } else { 0 });
 			} else {
 				_selectedAmmo = "";
 			};
@@ -28,8 +29,8 @@ _success = false;
 			_x setVehicleAmmo 1;
 			[_x, _position, _selectedAmmo, _flareAmmo, _mode] spawn {
 				params ["_mortar", "_center", "_ammo", "_flare", "_fireMode"];
-				private _radius = a3e_var_artillery_dispersion;
-				private _rounds = if (_fireMode == "SMOKE") then { 3 } else { a3e_var_artillery_rounds * A3E_Param_Artillery };
+				private _radius = if (_fireMode == "SMOKE") then { 25 } else { a3e_var_artillery_dispersion };
+				private _rounds = if (_fireMode == "SMOKE") then { 6 } else { a3e_var_artillery_rounds * A3E_Param_Artillery };
 				for "_i" from 1 to _rounds do {
 					private _pos = [
 						(_center select 0) - _radius + (2 * random _radius),

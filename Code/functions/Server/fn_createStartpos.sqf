@@ -18,11 +18,28 @@ if ((missionNamespace getVariable ["A3E_Param_StartVehicle", 0]) == 1) then {
 	clearBackpackCargoGlobal _veh;
 	_veh setFuel (0.03 + random 0.04);
 	_veh setDamage (0.4 + random 0.25);
+	diag_log format["[Feature Log] Starting low-fuel offroad spawned at %1", mapGridPosition _vehPos];
+	if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+		[_vehPos] spawn {
+			params ["_pos"];
+			waitUntil {sleep 2; count ([] call A3E_fnc_GetPlayers) > 0};
+			sleep 3;
+			[format ["[Feature Log] Starting low-fuel offroad spawned at %1", mapGridPosition _pos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+		};
+	};
 };
 
 A3E_StartCells = [A3E_StartPos];
 private _splitMode = missionNamespace getVariable ["A3E_Param_SplitStart", 0];
 if (_splitMode == 2 || {_splitMode == 1 && {random 1 < 0.5}}) then {
+	diag_log "[Feature Log] Split-cell prison start triggered";
+	if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+		[] spawn {
+			waitUntil {sleep 2; count ([] call A3E_fnc_GetPlayers) > 0};
+			sleep 3;
+			["[Feature Log] Split-cell prison start triggered", { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+		};
+	};
 	private _templates = missionNamespace getVariable ["A3E_PrisonTemplates", ["a3e_fnc_BuildPrison", "a3e_fnc_BuildPrison1", "a3e_fnc_BuildPrison2", "a3e_fnc_BuildPrison3", "a3e_fnc_BuildPrison4", "a3e_fnc_BuildPrison5"]];
 	private _mainGate = missionNamespace getVariable ["A3E_PrisonGateObject", objNull];
 	private _mainSpeaker = missionNamespace getVariable ["A3E_PrisonLoudspeakerObject", objNull];
@@ -30,9 +47,17 @@ if (_splitMode == 2 || {_splitMode == 1 && {random 1 < 0.5}}) then {
 	private _cellWeapons = missionNamespace getVariable ["a3e_arr_PrisonBackpackWeapons", []];
 
 	for "_c" from 1 to 2 do {
-		private _fallback = A3E_StartPos getPos [140 + random 40, _c * 150 + random 60];
-		private _cellPos = [A3E_StartPos, 120, 200, 12, 0, 0.2, 0, [], [_fallback, _fallback]] call BIS_fnc_findSafePos;
-		if (A3E_StartCells findIf { (_x distance _cellPos) < 80 } == -1) then {
+		private _cellPos = [A3E_StartPos, 120, 200, 12, 0, 0.2, 0, [], [[0, 0, 0], [0, 0, 0]]] call BIS_fnc_findSafePos;
+		if (isNil "_cellPos" || {!(_cellPos isEqualType [])} || {count _cellPos < 2} || {(_cellPos distance2D [0, 0, 0]) < 1} || {surfaceIsWater _cellPos}) then {
+			_cellPos = [];
+			for "_t" from 1 to 12 do {
+				private _cand = A3E_StartPos getPos [120 + random 80, random 360];
+				if (!surfaceIsWater _cand && {A3E_StartCells findIf { (_x distance _cand) < 80 } == -1}) exitWith {
+					_cellPos = _cand;
+				};
+			};
+		};
+		if (count _cellPos >= 2 && {!surfaceIsWater _cellPos} && {A3E_StartCells findIf { (_x distance _cellPos) < 80 } == -1}) then {
 			A3E_StartCells pushBack _cellPos;
 
 			private _cellPack = (selectRandom (missionNamespace getVariable ["a3e_arr_PrisonBackpacks", ["B_AssaultPack_khk"]])) createVehicle _cellPos;
