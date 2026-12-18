@@ -40,8 +40,35 @@ if(count(_knownPositions)==0) then {
 		};
 	} foreach _knownPositions;
 
-	//How many are troops are idling
+	//Update existing SAD groups first so any > max range groups free up SAD slots on this same tick
 	private _sad = (_groups select {(_x getvariable ["A3E_TaskState","IDLE"]) == "SAD"});
+	if(!isNull _kp) then {
+		private _kpPos = getPos _kp;
+		_legacySearchmarker setmarkerpos _kpPos;
+
+		{
+			private _wpPos = waypointPosition [_x, 1];
+			if ([_x] call A3E_fnc_InCombat) then {
+				if !(_x getVariable ["A3E_CombatAnchored", false]) then {
+					_x setVariable ["A3E_CombatAnchored", true];
+					[_x, 1] setWaypointPosition [getPos (leader _x), 0];
+				};
+			} else {
+				_x setVariable ["A3E_CombatAnchored", false];
+				if (((leader _x) distance _kpPos) > _maxInvestigationRange) then {
+					[_x] call A3E_fnc_Patrol;
+				} else {
+					if ((_wpPos distance2D _kpPos) > 100) then {
+						[_x, _kpPos] call A3E_fnc_Search;
+					};
+				};
+			};
+		} forEach _sad;
+	};
+
+	//How many troops are idling vs engaging
+	_patrols = (_groups select {(_x getvariable ["A3E_TaskState","IDLE"]) == "PATROL"});
+	_sad = (_groups select {(_x getvariable ["A3E_TaskState","IDLE"]) == "SAD"});
 	private _patrolsWithoutHome = _patrols select {_x getvariable ["a3e_homeMarker","noMarker"] == "noMarker"};
 	if(count(_sad)<=count(_patrols)) then {
 		if(count(_patrolsWithoutHome)>0) then {
@@ -66,32 +93,8 @@ if(count(_knownPositions)==0) then {
 		};
 	};
 	
-	
-	//Put legacy marker to newest KP
-	
 	if(!isNull _kp) then {
 		private _kpPos = getPos _kp;
-		_legacySearchmarker setmarkerpos _kpPos;
-
-		//Update existing SAD groups: combat groups anchor in place to fight from cover, non-combat groups follow newest Known Position (or return to PATROL if > max range)
-		{
-			private _wpPos = waypointPosition [_x, 1];
-			if ([_x] call A3E_fnc_InCombat) then {
-				if !(_x getVariable ["A3E_CombatAnchored", false]) then {
-					_x setVariable ["A3E_CombatAnchored", true];
-					[_x, 1] setWaypointPosition [getPos (leader _x), 0];
-				};
-			} else {
-				_x setVariable ["A3E_CombatAnchored", false];
-				if (((leader _x) distance _kpPos) > _maxInvestigationRange) then {
-					[_x] call A3E_fnc_Patrol;
-				} else {
-					if ((_wpPos distance2D _kpPos) > 100) then {
-						[_x, _kpPos] call A3E_fnc_Search;
-					};
-				};
-			};
-		} forEach _sad;
 
 		private _prevPos = missionNamespace getVariable ["A3E_PrevKnownPos", []];
 		if (count _prevPos == 0) then {
@@ -153,19 +156,26 @@ if(count(_knownPositions)==0) then {
 			};
 			diag_log "Escape Searchleader: Calling for CAS bombing run!";
 			private _casType = selectRandom [0, 2, 3, 3];
-			[_casPos, _casType] call a3e_fnc_CallCAS;
-			if ((missionNamespace getVariable ["A3E_Param_RadioIntercepts", 1]) >= 2) then {
-				{
-					if (((assignedItems _x) findIf { "radio" in (toLower _x) || {"tfar_" in (toLower _x)} || {"acre_" in (toLower _x)} }) != -1) then {
-						(format ["[Radio Intercept] Enemy airstrike inbound on %1!", mapGridPosition _casPos]) remoteExec ["systemChat", _x, false];
-					};
-				} forEach ([] call A3E_fnc_GetPlayers);
-			} else {
-				if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
-					[format ["[Feature Log] Bombing-only CAS run called on %1", mapGridPosition _casPos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+			if ([_casPos, _casType] call a3e_fnc_CallCAS) then {
+				private _casLabel = switch (_casType) do {
+					case 0: { "Gun CAS run" };
+					case 1: { "Missile CAS run" };
+					case 2: { "Gun & missile CAS run" };
+					default { "Bombing CAS run" };
 				};
+				if ((missionNamespace getVariable ["A3E_Param_RadioIntercepts", 1]) >= 2) then {
+					{
+						if (((assignedItems _x) findIf { "radio" in (toLower _x) || {"tfar_" in (toLower _x)} || {"acre_" in (toLower _x)} }) != -1) then {
+							(format ["[Radio Intercept] Enemy airstrike inbound on %1!", mapGridPosition _casPos]) remoteExec ["systemChat", _x, false];
+						};
+					} forEach ([] call A3E_fnc_GetPlayers);
+				} else {
+					if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+						[format ["[Feature Log] %1 called on %2", _casLabel, mapGridPosition _casPos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+					};
+				};
+				missionNamespace setVariable ["A3E_var_LastCASStrike", diag_tickTime];
 			};
-			missionNamespace setVariable ["A3E_var_LastCASStrike", diag_tickTime];
 		};
 	};
 

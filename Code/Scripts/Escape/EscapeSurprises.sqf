@@ -21,7 +21,7 @@ _surpriseArgs = [(_enemyFrequency + 2) + floor random (_enemyFrequency * 2)]; //
 _timeInSek = 5 * 60 + random (60 * 60);
 //_timeInSek = 10;
 _timeInSek = time + (_timeInSek * (0.5 + (4 - _enemyFrequency) / 4));
-_condition = {true};
+_condition = {[drn_searchAreaMarkerName] call drn_fnc_CL_MarkerExists};
 _surprise = ["DROPCHOPPER", _timeInSek, _condition, false, _surpriseArgs];
 _surprises set [count _surprises, _surprise];
 diag_log ("ESCAPE SURPRISE: " + str _surprise);
@@ -31,7 +31,7 @@ _surpriseArgs = [(_enemyFrequency + 2) + floor random (_enemyFrequency * 2)]; //
 _timeInSek = 5 * 60 + random (60 * 60);
 //_timeInSek = 15;
 _timeInSek = time + (_timeInSek * (0.5 + (4 - _enemyFrequency) / 4));
-_condition = {true};
+_condition = {[drn_searchAreaMarkerName] call drn_fnc_CL_MarkerExists};
 _surprise = ["DROPCHOPPER_I", _timeInSek, _condition, false, _surpriseArgs];
 _surprises set [count _surprises, _surprise];
 diag_log ("ESCAPE SURPRISE: " + str _surprise);
@@ -188,7 +188,7 @@ while {true} do {
                     _timeInSek = random (45 * 60);
 					//_timeInSek = 15;
                     _timeInSek = time + (_timeInSek * (0.5 + (4 - _enemyFrequency) / 4));
-                    _condition = {true};
+                    _condition = {[drn_searchAreaMarkerName] call drn_fnc_CL_MarkerExists};
                     _surprise = ["DROPCHOPPER", _timeInSek, _condition, false, _surpriseArgs];
                     _surprises set [count _surprises, _surprise];
                     diag_log ("ESCAPE SURPRISE: " + str _surprise);
@@ -234,7 +234,7 @@ while {true} do {
                     _timeInSek = random (45 * 60);
 					//_timeInSek =  15;
                     _timeInSek = time + (_timeInSek * (0.5 + (4 - _enemyFrequency) / 4));
-                    _condition = {true};
+                    _condition = {[drn_searchAreaMarkerName] call drn_fnc_CL_MarkerExists};
                     _surprise = ["DROPCHOPPER_I", _timeInSek, _condition, false, _surpriseArgs];
                     _surprises set [count _surprises, _surprise];
                     diag_log ("ESCAPE SURPRISE: " + str _surprise);

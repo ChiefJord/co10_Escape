@@ -5,12 +5,17 @@ private _players = ([] call A3E_fnc_GetPlayers) select {((getPos _x) distance2D 
 if (count _players == 0) exitWith {};
 
 private _anchor = getPos (selectRandom _players);
-private _fallback = _anchor getPos [650, random 360];
-private _dropPos = [_anchor, 500, 900, 8, 0, 0.3, 0, [], [_fallback, _fallback]] call BIS_fnc_findSafePos;
-if (isNil "_dropPos" || {!(_dropPos isEqualType [])} || {count _dropPos < 2} || {(_dropPos distance2D [0,0,0]) < 1}) then {
-	_dropPos = _fallback;
+private _dropPos = [_anchor, 500, 900, 8, 0, 0.3, 0, [], [[0, 0, 0], [0, 0, 0]]] call BIS_fnc_findSafePos;
+if (isNil "_dropPos" || {!(_dropPos isEqualType [])} || {count _dropPos < 2} || {(_dropPos distance2D [0,0,0]) < 1} || {surfaceIsWater _dropPos}) then {
+	_dropPos = [];
+	for "_t" from 1 to 12 do {
+		private _cand = _anchor getPos [500 + random 400, random 360];
+		if (!surfaceIsWater _cand) exitWith {
+			_dropPos = _cand;
+		};
+	};
 };
-if ((_dropPos distance2D [0,0,0]) < 1) exitWith {};
+if (count _dropPos < 2 || {(_dropPos distance2D [0,0,0]) < 1} || {surfaceIsWater _dropPos}) exitWith {};
 
 private _isVehicle = (random 1 < 0.5);
 private _obj = objNull;

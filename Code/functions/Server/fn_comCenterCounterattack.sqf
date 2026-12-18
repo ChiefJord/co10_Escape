@@ -94,5 +94,9 @@ if (_choice == "CHOPPER") then {
 
 	private _helitype = selectRandom _helis;
 	private _crewtype = selectRandom _pilots;
-	[getMarkerPos "drn_dropChopperStartPosMarker", A3E_VAR_Side_Opfor, _helitype, _crewtype, _dropUnits, _dropPosition, _minSkill, _maxSkill, _onGroupDropped, _debug] execVM "Scripts\Escape\CreateDropChopper.sqf";
+	private _dropSpawnPos = getMarkerPos "drn_dropChopperStartPosMarker";
+	if (_dropSpawnPos isEqualTo [0, 0, 0]) then {
+		_dropSpawnPos = _targetPos getPos [2500, random 360];
+	};
+	[_dropSpawnPos, A3E_VAR_Side_Opfor, _helitype, _crewtype, _dropUnits, _dropPosition, _minSkill, _maxSkill, _onGroupDropped, _debug] execVM "Scripts\Escape\CreateDropChopper.sqf";
 };

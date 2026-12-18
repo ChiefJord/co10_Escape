@@ -109,15 +109,15 @@ This fork adds gameplay variety and AI/vehicle improvements:
 - **Compromised ambush extraction LZ** (`A3E_Param_CompromisedLZ`, default: `Random (35%)`): Primary LZ can be an enemy ambush with a destructible/sabotageable comms jammer; destroying it reveals the backup extraction LZ, and popping smoke at extraction can trigger a final QRF wave.
 - **Enemy radio intercepts** (`A3E_Param_RadioIntercepts`, default: `Sightings only`): Players carrying a radio (`ItemRadio` / TFAR / ACRE) receive intercepts when enemies start/finish calling in a sighting (plus optional Artillery/CAS warnings).
 - **Player Fatigue & Stamina** (`A3E_Param_DisableFatigue`, default: `Disabled`): Disables Arma 3 fatigue and stamina for all players on join and respawn.
-- **Custom Feature Trigger Log (Admin Chat)** (`A3E_Param_FeatureDebugChat`, default: `Disabled`): Prints `[Feature Log]` chat notifications to the admin/host when custom features without built-in chat messages trigger (start vehicle, split-cell start, ComCenter counterattack, ahead ambush, compromised LZ, bombing-only CAS, and smoke mortar marking).
-- **Corpse & wreck limits** (`A3E_Param_CorpseLimit`, default: `50`; `A3E_Param_WreckLimit`, default: `10`): Enables engine corpse/wreck managers with player-proximity protection (`50 m`).
+- **Custom Feature Trigger Log (Admin Chat)** (`A3E_Param_FeatureDebugChat`, default: `Disabled`): Prints `[Feature Log]` chat notifications to the admin/host when custom features without built-in chat messages trigger (start vehicle, split-cell start, ComCenter counterattack, ahead ambush, compromised LZ, separate CAS runs, and smoke mortar marking).
+- **Corpse & wreck limits** (`A3E_Param_CorpseLimit`, default: `50`; `A3E_Param_WreckLimit`, default: `10`): Enables engine and Chronos corpse/wreck cleanup with `300 s` minimum age and `50 m` player-proximity protection.
 
 ### AI & Vehicle Tweaks
-- **Armored traffic & combat engagement:** Raised `A3E_MaxMilitaryTrafficGroups` (`3` → `5`), balanced traffic sides (50/50 OPFOR/Ind), increased armored vehicle odds, and made traffic switch to `SAD` (`COMBAT`) for at least 30s when engaging instead of driving away.
+- **Armored traffic & combat engagement:** Raised `A3E_MaxMilitaryTrafficGroups` (`3` → `5`, `+2` after ComCenter hack), balanced traffic sides (50/50 OPFOR/Ind), increased armored vehicle odds, and made traffic switch to `SAD` (`COMBAT`) for at least 30s when engaging instead of driving away.
 - **Side weighting:** Updated Infantry Patrols and Roadblocks to 40% primary enemy / 60% Independent.
-- **Radio move-to-cover:** On-foot soldiers selected to report a sighting move to nearby cover (up to 5s) before starting the 10s radio call.
-- **Separate CAS bombing runs:** Added an independent bombing-only CAS jet cooldown alongside the existing artillery/mixed-CAS roll.
-- **Smoke & night flare mortar marking:** Added a separate SearchLeader mortar fire mode (`"SMOKE"`, `240s` cooldown, `30s` sighting threshold) that fires 6 smoke rounds (plus flares at night) to mark reported positions without affecting HE artillery cooldown or causing nearby enemies to flee.
+- **Detection, radio & `SAD` behavior:** Replaced map-wide detection triggers with a `knowsAbout >= 2.5` check, removed the close-range `isHidden` blocker (units move to cover up to 5s before the 10s call), and updated `SAD` squads to track the newest Known Position, anchor in cover once in combat, and return to `PATROL` if `> 1300 m` away.
+- **Separate CAS runs:** Added an independent CAS jet cooldown (`360s`, gun/missile/bomb with automatic weapon fallback and no AI `FLEE`) alongside the existing artillery/mixed-CAS roll.
+- **Smoke & night flare mortar marking:** Added a separate SearchLeader mortar fire mode (`"SMOKE"`, `240s` cooldown, `30s` sighting threshold, `25 m` dispersion preferring white smoke) that fires 6 smoke rounds (plus flares at night) to mark reported positions without affecting HE artillery cooldown or causing nearby enemies to flee.
 
 ### Building Single Maps on Linux (`compile.py`)
 `compile.py` now supports filtering and native Linux `armake2` packing:

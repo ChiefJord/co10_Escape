@@ -6,9 +6,10 @@ missionNamespace setVariable ["A3E_CompromisedLZTriggered", true, true];
 
 private _fnc_snapToSurface = {
 	params ["_obj", "_pos2D"];
+	private _terrainH = getTerrainHeightASL _pos2D;
 	private _hits = lineIntersectsSurfaces [
-		[_pos2D select 0, _pos2D select 1, 500],
-		[_pos2D select 0, _pos2D select 1, -100],
+		[_pos2D select 0, _pos2D select 1, _terrainH + 200],
+		[_pos2D select 0, _pos2D select 1, _terrainH - 50],
 		_obj,
 		objNull,
 		true,

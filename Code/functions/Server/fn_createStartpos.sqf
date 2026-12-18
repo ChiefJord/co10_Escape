@@ -8,23 +8,33 @@ private _template = (selectRandom (missionNamespace getVariable ["A3E_PrisonTemp
 
 if ((missionNamespace getVariable ["A3E_Param_StartVehicle", 0]) == 1) then {
 	private _vehClass = "C_Offroad_01_F";
-	private _fallbackPos = A3E_StartPos getPos [25, random 360];
-	private _vehPos = [A3E_StartPos, 15, 45, 4, 0, 0.3, 0, [], [_fallbackPos, _fallbackPos]] call BIS_fnc_findSafePos;
-	private _veh = createVehicle [_vehClass, _vehPos, [], 0, "NONE"];
-	_veh setDir (random 360);
-	clearItemCargoGlobal _veh;
-	clearWeaponCargoGlobal _veh;
-	clearMagazineCargoGlobal _veh;
-	clearBackpackCargoGlobal _veh;
-	_veh setFuel (0.03 + random 0.04);
-	_veh setDamage (0.4 + random 0.25);
-	diag_log format["[Feature Log] Starting low-fuel offroad spawned at %1", mapGridPosition _vehPos];
-	if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
-		[_vehPos] spawn {
-			params ["_pos"];
-			waitUntil {sleep 2; count ([] call A3E_fnc_GetPlayers) > 0};
-			sleep 3;
-			[format ["[Feature Log] Starting low-fuel offroad spawned at %1", mapGridPosition _pos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+	private _vehPos = [A3E_StartPos, 15, 45, 4, 0, 0.3, 0, [], [[0, 0, 0], [0, 0, 0]]] call BIS_fnc_findSafePos;
+	if (isNil "_vehPos" || {!(_vehPos isEqualType [])} || {count _vehPos < 2} || {(_vehPos distance2D [0, 0, 0]) < 1} || {surfaceIsWater _vehPos}) then {
+		_vehPos = [];
+		for "_t" from 1 to 12 do {
+			private _cand = A3E_StartPos getPos [15 + random 30, random 360];
+			if (!surfaceIsWater _cand) exitWith {
+				_vehPos = _cand;
+			};
+		};
+	};
+	if (count _vehPos >= 2 && {(_vehPos distance2D [0, 0, 0]) >= 1} && {!surfaceIsWater _vehPos}) then {
+		private _veh = createVehicle [_vehClass, _vehPos, [], 0, "NONE"];
+		_veh setDir (random 360);
+		clearItemCargoGlobal _veh;
+		clearWeaponCargoGlobal _veh;
+		clearMagazineCargoGlobal _veh;
+		clearBackpackCargoGlobal _veh;
+		_veh setFuel (0.03 + random 0.04);
+		_veh setDamage (0.4 + random 0.25);
+		diag_log format["[Feature Log] Starting low-fuel offroad spawned at %1", mapGridPosition _vehPos];
+		if ((missionNamespace getVariable ["A3E_Param_FeatureDebugChat", 0]) == 1) then {
+			[_vehPos] spawn {
+				params ["_pos"];
+				waitUntil {sleep 2; count ([] call A3E_fnc_GetPlayers) > 0};
+				sleep 3;
+				[format ["[Feature Log] Starting low-fuel offroad spawned at %1", mapGridPosition _pos], { if (hasInterface && {(call BIS_fnc_admin) > 0}) then { systemChat _this; }; }] remoteExec ["call", 0, false];
+			};
 		};
 	};
 };
